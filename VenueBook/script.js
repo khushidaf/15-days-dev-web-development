@@ -144,25 +144,30 @@ function describe(item) {
     byId('details').showModal()
 }
 
-function filter(category) {
-    for (const button of byId('filters').children) button.setAttribute('aria-pressed', button.textContent === category)
-    const grid = byId('cards')
-    grid.replaceChildren()
+function filter(category, city = 'All') {
+    const grid = byId('cards');
+    grid.replaceChildren();
+
     for (const item of venues) {
-        if (category !== 'All' && item.category !== category) continue
-        const card = element('article')
-        card.className = 'card'
-        const body = element('div')
-        const tag = element('span', subtitle(item))
-        tag.className = 'tag'
-        const info = element('p', summary(item))
-        info.className = 'price'
-        const button = element('button', 'View venue →')
-        button.setAttribute('aria-label', 'View venue → · ' + item.name)
-        button.onclick = () => describe(item)
-        body.append(tag, element('h3', item.name), element('p', item.description), info, button)
-        card.append(photo(item), body)
-        grid.append(card)
+        if (category !== 'All' && item.category !== category) continue;
+        if (city !== 'All' && item.location !== city) continue;
+
+        const card = element('article');
+        card.className = 'card';
+
+        const body = element('div');
+        const tag = element('span', subtitle(item));
+        tag.className = 'tag';
+
+        const info = element('p', summary(item));
+        info.className = 'price';
+
+        const button = element('button', 'View venue →');
+        button.onclick = () => describe(item);
+
+        body.append(tag, element('h3', item.name), element('p', item.description), info, button);
+        card.append(photo(item), body);
+        grid.append(card);
     }
 }
 for (const category of new Set(['All', ...venues.map(item => item.category)])) {
